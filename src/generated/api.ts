@@ -654,12 +654,12 @@ export type ContextResponseOutput = {
 export type ContextStatusInput = {
     message?: string;
     status_code?: number;
-    type: "ok" | "not_modified" | "invalid_url" | "blocked" | "bot_challenge" | "crawl_failed" | "crawl_timeout" | "no_text" | "no_content" | "internal_error";
+    type: "ok" | "not_modified" | "invalid_url" | "blocked" | "bot_challenge" | "crawl_failed" | "crawl_timeout" | "no_text" | "no_content" | "transient_error" | "persistent_error" | "internal_error";
 };
 export type ContextStatusOutput = {
     message?: string;
     status_code?: number;
-    type: "ok" | "not_modified" | "invalid_url" | "blocked" | "bot_challenge" | "crawl_failed" | "crawl_timeout" | "no_text" | "no_content" | "internal_error";
+    type: "ok" | "not_modified" | "invalid_url" | "blocked" | "bot_challenge" | "crawl_failed" | "crawl_timeout" | "no_text" | "no_content" | "transient_error" | "persistent_error" | "internal_error";
 };
 export type ContextualizedEmbeddingObjectInput = {
     data?: EmbeddingObjectInput[];
