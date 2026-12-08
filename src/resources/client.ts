@@ -94,6 +94,7 @@ declare module '../client.js' {
         export import Monitors = API.Monitors;
         export type Monitor = API.Monitors.Monitor;
         export type MonitorChangesDetectedEvent = API.Monitors.MonitorChangesDetectedEvent;
+        export type MonitorCreatedEvent = API.Monitors.MonitorCreatedEvent;
         export type MonitorCreateParams = API.Monitors.MonitorCreateParams;
         export type MonitorDeleteResponse = API.Monitors.MonitorDeleteResponse;
         export type MonitorEvent = API.Monitors.MonitorEvent;
@@ -117,6 +118,9 @@ declare module '../client.js' {
         export type ImageSearchTool = API.Responses.ImageSearchTool;
         export type InputItem = API.Responses.InputItem;
         export type OutputItem = API.Responses.OutputItem;
+        export type ProgrammaticToolCallingTool = API.Responses.ProgrammaticToolCallingTool;
+        export type ProgramOutputItem = API.Responses.ProgramOutputItem;
+        export type ProgramResultOutputItem = API.Responses.ProgramResultOutputItem;
         export type ResponseCancelResponse = API.Responses.ResponseCancelResponse;
         export type ResponseCreateParams = API.Responses.ResponseCreateParams;
         export type ResponseCreateParamsNonStreaming = API.Responses.ResponseCreateParamsNonStreaming;

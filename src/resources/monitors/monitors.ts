@@ -2,6 +2,7 @@ import * as API from '../../generated/api.js';
 export import Monitors = API.Monitors;
 export type Monitor = API.Monitors.Monitor;
 export type MonitorChangesDetectedEvent = API.Monitors.MonitorChangesDetectedEvent;
+export type MonitorCreatedEvent = API.Monitors.MonitorCreatedEvent;
 export type MonitorCreateParams = API.Monitors.MonitorCreateParams;
 export type MonitorDeleteResponse = API.Monitors.MonitorDeleteResponse;
 export type MonitorEvent = API.Monitors.MonitorEvent;
