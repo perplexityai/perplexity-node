@@ -1,6 +1,8 @@
 import { addOutputText, legacyQuery, legacyRequestOptions, ownBoolean, ownCursor, ownParameter, normalizeHeaders, multipartBody, pathSegment } from "./runtime.js";
 import type { APIPromise, RequestOptions, SdkTransport, Stream } from "./runtime.js";
 export type { APIPromise, HeaderValue, HeadersLike, RequestOptions, SdkTransport, Stream } from "./runtime.js";
+export type AllowedToolCallersInput = ("direct" | "programmatic")[];
+export type AllowedToolCallersOutput = ("direct" | "programmatic")[];
 export type AnnotationInput = {
     end_index?: number;
     start_index?: number;
@@ -534,6 +536,7 @@ export type CompletionResponseStatusOutput = "PENDING" | "COMPLETED";
 export type CompletionResponseTypeInput = "message" | "info" | "end_of_stream";
 export type CompletionResponseTypeOutput = "message" | "info" | "end_of_stream";
 export type ConnectorToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
     allowed_tools?: string[];
     id: string;
     require_approval?: RequireApprovalInput;
@@ -542,6 +545,7 @@ export type ConnectorToolInput = {
     type: "connector";
 };
 export type ConnectorToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
     allowed_tools?: string[];
     id: string;
     require_approval?: RequireApprovalOutput;
@@ -654,12 +658,12 @@ export type ContextResponseOutput = {
 export type ContextStatusInput = {
     message?: string;
     status_code?: number;
-    type: "ok" | "not_modified" | "invalid_url" | "blocked" | "bot_challenge" | "crawl_failed" | "crawl_timeout" | "no_text" | "no_content" | "internal_error";
+    type: "ok" | "not_modified" | "invalid_url" | "blocked" | "bot_challenge" | "crawl_failed" | "crawl_timeout" | "no_text" | "no_content" | "transient_error" | "persistent_error" | "internal_error";
 };
 export type ContextStatusOutput = {
     message?: string;
     status_code?: number;
-    type: "ok" | "not_modified" | "invalid_url" | "blocked" | "bot_challenge" | "crawl_failed" | "crawl_timeout" | "no_text" | "no_content" | "internal_error";
+    type: "ok" | "not_modified" | "invalid_url" | "blocked" | "bot_challenge" | "crawl_failed" | "crawl_timeout" | "no_text" | "no_content" | "transient_error" | "persistent_error" | "internal_error";
 };
 export type ContextualizedEmbeddingObjectInput = {
     data?: EmbeddingObjectInput[];
@@ -791,6 +795,16 @@ export type DecisionChoiceQuestionOutput = {
     instructions?: string | ({} & Record<string, unknown>) | unknown[] | null;
     type: "choice";
 };
+export type DecisionFetchedResultInput = {
+    snippet: string;
+    title: string;
+    url: string;
+};
+export type DecisionFetchedResultOutput = {
+    snippet: string;
+    title: string;
+    url: string;
+};
 export type DecisionNoulAnswerInput = {
     noul: number;
     type: "noul";
@@ -843,24 +857,46 @@ export type DecisionScoreQuestionOutput = {
     instructions?: string | ({} & Record<string, unknown>) | unknown[] | null;
     type: "score";
 };
+export type DecisionSearchResultInput = {
+    date?: string;
+    last_updated?: string;
+    snippet: string;
+    title: string;
+    url: string;
+};
+export type DecisionSearchResultOutput = {
+    date?: string;
+    last_updated?: string;
+    snippet: string;
+    title: string;
+    url: string;
+};
 export type DecisionsRequestInput = {
+    max_staleness?: number;
+    mode?: "web_grounding";
     model: string;
     questions: {} & Record<string, DecisionQuestionInput>;
     state: string | ({} & Record<string, unknown>) | unknown[];
 };
 export type DecisionsRequestOutput = {
+    max_staleness?: number;
+    mode?: "web_grounding";
     model: string;
     questions: {} & Record<string, DecisionQuestionOutput>;
     state: string | ({} & Record<string, unknown>) | unknown[];
 };
 export type DecisionsResponseInput = {
     answers: {} & Record<string, DecisionAnswerInput>;
+    fetched_results?: DecisionFetchedResultInput[];
     model: string;
+    search_results?: DecisionSearchResultInput[];
     usage: DecisionUsageInput;
 };
 export type DecisionsResponseOutput = {
     answers: {} & Record<string, DecisionAnswerOutput>;
+    fetched_results?: DecisionFetchedResultOutput[];
     model: string;
+    search_results?: DecisionSearchResultOutput[];
     usage: DecisionUsageOutput;
 };
 export type DecisionToolCallDetailsInput = {
@@ -1026,10 +1062,18 @@ export type FetchUrlResultsOutputItemOutput = {
     type: "fetch_url_results";
 };
 export type FetchUrlToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
+    filters?: {
+        snapshot_as_of?: Date;
+    };
     max_urls?: number;
     type: "fetch_url";
 };
 export type FetchUrlToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
+    filters?: {
+        snapshot_as_of?: string;
+    };
     max_urls?: number;
     type: "fetch_url";
 };
@@ -1085,15 +1129,42 @@ export type FileUploadOutput = {
     file: string;
     purpose: "batch";
 };
+export type FinanceResultInput = {
+    category: string;
+    content: string;
+    sources?: string[];
+    tickers?: string[] | null;
+};
+export type FinanceResultOutput = {
+    category: string;
+    content: string;
+    sources?: string[];
+    tickers?: string[] | null;
+};
+export type FinanceResultsOutputItemInput = {
+    categories?: string[];
+    results: FinanceResultInput[];
+    tickers?: string[] | null;
+    type: "finance_results";
+};
+export type FinanceResultsOutputItemOutput = {
+    categories?: string[];
+    results: FinanceResultOutput[];
+    tickers?: string[] | null;
+    type: "finance_results";
+};
 export type FinanceSearchToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
     type: "finance_search";
 };
 export type FinanceSearchToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
     type: "finance_search";
 };
 export type FunctionCallInputInput = {
     arguments: string;
     call_id: string;
+    caller?: ProgramToolCallerInput;
     name: string;
     thought_signature?: string;
     type: "function_call";
@@ -1101,6 +1172,7 @@ export type FunctionCallInputInput = {
 export type FunctionCallInputOutput = {
     arguments: string;
     call_id: string;
+    caller?: ProgramToolCallerOutput;
     name: string;
     thought_signature?: string;
     type: "function_call";
@@ -1117,6 +1189,7 @@ export type FunctionCallOutputImagePartOutput = {
 };
 export type FunctionCallOutputInputInput = {
     call_id: string;
+    caller?: ProgramToolCallerInput;
     id?: string | null;
     name?: string;
     output: string | (FunctionCallOutputTextPartInput | FunctionCallOutputImagePartInput)[];
@@ -1126,6 +1199,7 @@ export type FunctionCallOutputInputInput = {
 };
 export type FunctionCallOutputInputOutput = {
     call_id: string;
+    caller?: ProgramToolCallerOutput;
     id?: string | null;
     name?: string;
     output: string | (FunctionCallOutputTextPartOutput | FunctionCallOutputImagePartOutput)[];
@@ -1136,6 +1210,7 @@ export type FunctionCallOutputInputOutput = {
 export type FunctionCallOutputItemInput = {
     arguments: string;
     call_id: string;
+    caller?: ProgramToolCallerInput;
     id: string;
     name: string;
     status: StatusInput;
@@ -1145,6 +1220,7 @@ export type FunctionCallOutputItemInput = {
 export type FunctionCallOutputItemOutput = {
     arguments: string;
     call_id: string;
+    caller?: ProgramToolCallerOutput;
     id: string;
     name: string;
     status: StatusOutput;
@@ -1172,15 +1248,19 @@ export type FunctionSpecOutput = {
     strict?: boolean | null;
 };
 export type FunctionToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
     description?: string;
     name: string;
+    output_schema?: {} & Record<string, unknown>;
     parameters?: {} & Record<string, unknown>;
     strict?: boolean;
     type: "function";
 };
 export type FunctionToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
     description?: string;
     name: string;
+    output_schema?: {} & Record<string, unknown>;
     parameters?: {} & Record<string, unknown>;
     strict?: boolean;
     type: "function";
@@ -1258,11 +1338,13 @@ export type ImageSearchResultsOutputItemOutput = {
     type: "image_search_results";
 };
 export type ImageSearchToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
     filters?: ImageSearchFiltersInput;
     max_results?: number;
     type: "image_search";
 };
 export type ImageSearchToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
     filters?: ImageSearchFiltersOutput;
     max_results?: number;
     type: "image_search";
@@ -1288,6 +1370,7 @@ export type InputContentPartInput = {
     file_url?: string;
     filename?: string;
     image_url?: string;
+    prompt_cache_breakpoint?: PromptCacheBreakpointInput;
     text?: string;
     type: "input_text" | "input_image" | "input_file";
 };
@@ -1296,11 +1379,12 @@ export type InputContentPartOutput = {
     file_url?: string;
     filename?: string;
     image_url?: string;
+    prompt_cache_breakpoint?: PromptCacheBreakpointOutput;
     text?: string;
     type: "input_text" | "input_image" | "input_file";
 };
-export type InputItemInput = InputMessageInput | FunctionCallOutputInputInput | FunctionCallInputInput | ReasoningInputItemInput | McpApprovalResponseInputInput | McpApprovalRequestInputInput | McpCallInputInput | McpListToolsInputInput;
-export type InputItemOutput = InputMessageOutput | FunctionCallOutputInputOutput | FunctionCallInputOutput | ReasoningInputItemOutput | McpApprovalResponseInputOutput | McpApprovalRequestInputOutput | McpCallInputOutput | McpListToolsInputOutput;
+export type InputItemInput = ProgramOutputItemInput | ProgramResultOutputItemInput | InputMessageInput | FunctionCallOutputInputInput | FunctionCallInputInput | ReasoningInputItemInput | McpApprovalResponseInputInput | McpApprovalRequestInputInput | McpCallInputInput | McpListToolsInputInput;
+export type InputItemOutput = ProgramOutputItemOutput | ProgramResultOutputItemOutput | InputMessageOutput | FunctionCallOutputInputOutput | FunctionCallInputOutput | ReasoningInputItemOutput | McpApprovalResponseInputOutput | McpApprovalRequestInputOutput | McpCallInputOutput | McpListToolsInputOutput;
 export type InputMessageInput = {
     content: InputContentInput;
     role: "user" | "assistant" | "system" | "developer";
@@ -1496,6 +1580,7 @@ export type McpListToolsOutputItemOutput = {
     type: "mcp_list_tools";
 };
 export type McpToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
     allowed_tools?: string[];
     authorization?: string;
     defer_loading?: boolean;
@@ -1506,6 +1591,7 @@ export type McpToolInput = {
     type: "mcp";
 };
 export type McpToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
     allowed_tools?: string[];
     authorization?: string;
     defer_loading?: boolean;
@@ -1599,8 +1685,94 @@ export type MonitorOutput = {
     updated_at: MonitorTimestampOutput;
     webhook?: MonitorWebhookOutput;
 };
-export type MonitorChangeInput = MonitorSearchResultChangeInput | MonitorPageChangeInput;
-export type MonitorChangeOutput = MonitorSearchResultChangeOutput | MonitorPageChangeOutput;
+export type MonitorAgentFiltersInput = {
+    exclude_domains: MonitorDomainInput[];
+    freshness: MonitorFreshnessInput[];
+    include_domains: MonitorDomainInput[];
+};
+export type MonitorAgentFiltersOutput = {
+    exclude_domains: MonitorDomainOutput[];
+    freshness: MonitorFreshnessOutput[];
+    include_domains: MonitorDomainOutput[];
+};
+export type MonitorAgentFiltersRequestInput = {
+    exclude_domains?: string[];
+    freshness?: MonitorFreshnessInput[];
+    include_domains?: string[];
+};
+export type MonitorAgentFiltersRequestOutput = {
+    exclude_domains?: string[];
+    freshness?: MonitorFreshnessOutput[];
+    include_domains?: string[];
+};
+export type MonitorAgentProfileReferenceInput = {
+    id: string;
+    type: "custom";
+    version?: string;
+};
+export type MonitorAgentProfileReferenceOutput = {
+    id: string;
+    type: "custom";
+    version?: string;
+};
+export type MonitorAgentSourceInput = {
+    published_at?: MonitorTimestampInput;
+    title?: string;
+    url: string;
+};
+export type MonitorAgentSourceOutput = {
+    published_at?: MonitorTimestampOutput;
+    title?: string;
+    url: string;
+};
+export type MonitorAgentTargetInput = {
+    effort?: string;
+    filters: MonitorAgentFiltersInput;
+    input: string;
+    profile?: MonitorAgentProfileReferenceInput;
+    type: "agent";
+};
+export type MonitorAgentTargetOutput = {
+    effort?: string;
+    filters: MonitorAgentFiltersOutput;
+    input: string;
+    profile?: MonitorAgentProfileReferenceOutput;
+    type: "agent";
+};
+export type MonitorAgentTargetRequestInput = {
+    effort?: string;
+    filters?: MonitorAgentFiltersRequestInput;
+    input: string;
+    profile?: MonitorAgentProfileReferenceInput;
+    type: "agent";
+};
+export type MonitorAgentTargetRequestOutput = {
+    effort?: string;
+    filters?: MonitorAgentFiltersRequestOutput;
+    input: string;
+    profile?: MonitorAgentProfileReferenceOutput;
+    type: "agent";
+};
+export type MonitorAgentUpdateChangeInput = {
+    confidence: number;
+    id: MonitorChangeIdInput;
+    sources: MonitorAgentSourceInput[];
+    text: string;
+    title: string;
+    type: "agent_update";
+    url?: string;
+};
+export type MonitorAgentUpdateChangeOutput = {
+    confidence: number;
+    id: MonitorChangeIdOutput;
+    sources: MonitorAgentSourceOutput[];
+    text: string;
+    title: string;
+    type: "agent_update";
+    url?: string;
+};
+export type MonitorChangeInput = MonitorSearchResultChangeInput | MonitorPageChangeInput | MonitorAgentUpdateChangeInput;
+export type MonitorChangeOutput = MonitorSearchResultChangeOutput | MonitorPageChangeOutput | MonitorAgentUpdateChangeOutput;
 export type MonitorChangeIdInput = string;
 export type MonitorChangeIdOutput = string;
 export type MonitorChangesDetectedEventInput = {
@@ -1616,6 +1788,20 @@ export type MonitorChangesDetectedEventOutput = {
     object: MonitorEventObjectOutput;
     timestamp: MonitorTimestampOutput;
     type: "monitor.changes.detected";
+};
+export type MonitorCreatedEventInput = {
+    data: MonitorRunEventDataInput;
+    id: MonitorEventIdInput;
+    object: MonitorEventObjectInput;
+    timestamp: MonitorTimestampInput;
+    type: "monitor.created";
+};
+export type MonitorCreatedEventOutput = {
+    data: MonitorRunEventDataOutput;
+    id: MonitorEventIdOutput;
+    object: MonitorEventObjectOutput;
+    timestamp: MonitorTimestampOutput;
+    type: "monitor.created";
 };
 export type MonitorCronScheduleInput = {
     cron: string;
@@ -1653,14 +1839,14 @@ export type MonitorDiffOutput = {
 };
 export type MonitorDomainInput = string;
 export type MonitorDomainOutput = string;
-export type MonitorEventInput = MonitorChangesDetectedEventInput | MonitorRunCompletedEventInput | MonitorPausedEventInput | MonitorWebhookTestEventInput;
-export type MonitorEventOutput = MonitorChangesDetectedEventOutput | MonitorRunCompletedEventOutput | MonitorPausedEventOutput | MonitorWebhookTestEventOutput;
+export type MonitorEventInput = MonitorChangesDetectedEventInput | MonitorRunCompletedEventInput | MonitorPausedEventInput | MonitorCreatedEventInput | MonitorWebhookTestEventInput;
+export type MonitorEventOutput = MonitorChangesDetectedEventOutput | MonitorRunCompletedEventOutput | MonitorPausedEventOutput | MonitorCreatedEventOutput | MonitorWebhookTestEventOutput;
 export type MonitorEventIdInput = string;
 export type MonitorEventIdOutput = string;
 export type MonitorEventObjectInput = "event";
 export type MonitorEventObjectOutput = "event";
-export type MonitorEventTypeInput = "monitor.changes.detected" | "monitor.run.completed" | "monitor.paused";
-export type MonitorEventTypeOutput = "monitor.changes.detected" | "monitor.run.completed" | "monitor.paused";
+export type MonitorEventTypeInput = "monitor.changes.detected" | "monitor.run.completed" | "monitor.paused" | "monitor.created";
+export type MonitorEventTypeOutput = "monitor.changes.detected" | "monitor.run.completed" | "monitor.paused" | "monitor.created";
 export type MonitorFreshnessInput = "published" | "updated";
 export type MonitorFreshnessOutput = "published" | "updated";
 export type MonitorIntervalScheduleInput = {
@@ -1678,6 +1864,18 @@ export type MonitorIntervalScheduleRequestInput = {
 export type MonitorIntervalScheduleRequestOutput = {
     interval: string;
     type: "interval";
+};
+export type MonitorJudgeInput = {
+    threshold?: number;
+};
+export type MonitorJudgeOutput = {
+    threshold?: number;
+};
+export type MonitorJudgeRequestInput = {
+    threshold?: number;
+};
+export type MonitorJudgeRequestOutput = {
+    threshold?: number;
 };
 export type MonitorLastRunInput = {
     change_count: number;
@@ -1724,10 +1922,12 @@ export type MonitorPageChangeOutput = {
     url: string;
 };
 export type MonitorPageTargetInput = {
+    judge?: MonitorJudgeInput;
     type: "page";
     url: string;
 };
 export type MonitorPageTargetOutput = {
+    judge?: MonitorJudgeOutput;
     type: "page";
     url: string;
 };
@@ -1746,10 +1946,12 @@ export type MonitorPageTargetErrorOutput = {
     url: string;
 };
 export type MonitorPageTargetRequestInput = {
+    judge?: MonitorJudgeRequestInput;
     type: "page";
     url: string;
 };
 export type MonitorPageTargetRequestOutput = {
+    judge?: MonitorJudgeRequestOutput;
     type: "page";
     url: string;
 };
@@ -1935,38 +2137,42 @@ export type MonitorSearchResultChangeOutput = {
 };
 export type MonitorSearchTargetInput = {
     filters: MonitorSearchFiltersInput;
+    judge?: MonitorJudgeInput;
     max_results: number;
     query: string;
     type: "search";
 };
 export type MonitorSearchTargetOutput = {
     filters: MonitorSearchFiltersOutput;
+    judge?: MonitorJudgeOutput;
     max_results: number;
     query: string;
     type: "search";
 };
 export type MonitorSearchTargetRequestInput = {
     filters?: MonitorSearchFiltersRequestInput;
+    judge?: MonitorJudgeRequestInput;
     max_results?: number;
     query: string;
     type: "search";
 };
 export type MonitorSearchTargetRequestOutput = {
     filters?: MonitorSearchFiltersRequestOutput;
+    judge?: MonitorJudgeRequestOutput;
     max_results?: number;
     query: string;
     type: "search";
 };
 export type MonitorStatusInput = "active" | "paused";
 export type MonitorStatusOutput = "active" | "paused";
-export type MonitorTargetInput = MonitorSearchTargetInput | MonitorPageTargetInput;
-export type MonitorTargetOutput = MonitorSearchTargetOutput | MonitorPageTargetOutput;
+export type MonitorTargetInput = MonitorSearchTargetInput | MonitorPageTargetInput | MonitorAgentTargetInput;
+export type MonitorTargetOutput = MonitorSearchTargetOutput | MonitorPageTargetOutput | MonitorAgentTargetOutput;
 export type MonitorTargetErrorInput = MonitorPageTargetErrorInput;
 export type MonitorTargetErrorOutput = MonitorPageTargetErrorOutput;
 export type MonitorTargetErrorCodeInput = "invalid_url" | "blocked" | "no_content" | "load_failed" | "timeout" | "fetch_unavailable" | "http_status";
 export type MonitorTargetErrorCodeOutput = "invalid_url" | "blocked" | "no_content" | "load_failed" | "timeout" | "fetch_unavailable" | "http_status";
-export type MonitorTargetRequestInput = MonitorSearchTargetRequestInput | MonitorPageTargetRequestInput;
-export type MonitorTargetRequestOutput = MonitorSearchTargetRequestOutput | MonitorPageTargetRequestOutput;
+export type MonitorTargetRequestInput = MonitorSearchTargetRequestInput | MonitorPageTargetRequestInput | MonitorAgentTargetRequestInput;
+export type MonitorTargetRequestOutput = MonitorSearchTargetRequestOutput | MonitorPageTargetRequestOutput | MonitorAgentTargetRequestOutput;
 export type MonitorTargetsInput = MonitorTargetRequestInput[];
 export type MonitorTargetsOutput = MonitorTargetRequestOutput[];
 export type MonitorTimestampInput = Date;
@@ -2055,8 +2261,8 @@ export type NamespaceToolDefOutput = {
     parameters?: {} & Record<string, unknown>;
     type: "function";
 };
-export type OutputItemInput = MessageOutputItemInput | SearchResultsOutputItemInput | ImageSearchResultsOutputItemInput | FetchUrlResultsOutputItemInput | FunctionCallOutputItemInput | McpListToolsOutputItemInput | McpCallOutputItemInput | McpApprovalRequestOutputItemInput | ToolSearchOutputItemInput | SkillLoadedOutputItemInput | SandboxResultsOutputItemInput | SandboxWriteFileOutputItemInput | SandboxReadFileOutputItemInput | SandboxEditFileOutputItemInput | SandboxGrepOutputItemInput | SandboxGlobOutputItemInput | SandboxApplyPatchOutputItemInput | ShareFileOutputItemInput | UnknownOutputItemInput;
-export type OutputItemOutput = MessageOutputItemOutput | SearchResultsOutputItemOutput | ImageSearchResultsOutputItemOutput | FetchUrlResultsOutputItemOutput | FunctionCallOutputItemOutput | McpListToolsOutputItemOutput | McpCallOutputItemOutput | McpApprovalRequestOutputItemOutput | ToolSearchOutputItemOutput | SkillLoadedOutputItemOutput | SandboxResultsOutputItemOutput | SandboxWriteFileOutputItemOutput | SandboxReadFileOutputItemOutput | SandboxEditFileOutputItemOutput | SandboxGrepOutputItemOutput | SandboxGlobOutputItemOutput | SandboxApplyPatchOutputItemOutput | ShareFileOutputItemOutput | UnknownOutputItemOutput;
+export type OutputItemInput = MessageOutputItemInput | SearchResultsOutputItemInput | ImageSearchResultsOutputItemInput | PeopleSearchResultsOutputItemInput | FinanceResultsOutputItemInput | FetchUrlResultsOutputItemInput | FunctionCallOutputItemInput | ProgramOutputItemInput | ProgramResultOutputItemInput | McpListToolsOutputItemInput | McpCallOutputItemInput | McpApprovalRequestOutputItemInput | ToolSearchOutputItemInput | SkillLoadedOutputItemInput | SandboxResultsOutputItemInput | SandboxWriteFileOutputItemInput | SandboxReadFileOutputItemInput | SandboxEditFileOutputItemInput | SandboxGrepOutputItemInput | SandboxGlobOutputItemInput | SandboxApplyPatchOutputItemInput | ShareFileOutputItemInput | UnknownOutputItemInput;
+export type OutputItemOutput = MessageOutputItemOutput | SearchResultsOutputItemOutput | ImageSearchResultsOutputItemOutput | PeopleSearchResultsOutputItemOutput | FinanceResultsOutputItemOutput | FetchUrlResultsOutputItemOutput | FunctionCallOutputItemOutput | ProgramOutputItemOutput | ProgramResultOutputItemOutput | McpListToolsOutputItemOutput | McpCallOutputItemOutput | McpApprovalRequestOutputItemOutput | ToolSearchOutputItemOutput | SkillLoadedOutputItemOutput | SandboxResultsOutputItemOutput | SandboxWriteFileOutputItemOutput | SandboxReadFileOutputItemOutput | SandboxEditFileOutputItemOutput | SandboxGrepOutputItemOutput | SandboxGlobOutputItemOutput | SandboxApplyPatchOutputItemOutput | ShareFileOutputItemOutput | UnknownOutputItemOutput;
 export type OutputItemAddedEventInput = {
     item: OutputItemInput;
     output_index: number;
@@ -2113,10 +2319,26 @@ export type PausedEventMonitorOutput = {
     pause_reason: MonitorPauseReasonOutput;
     status: "paused";
 };
+export type PeopleSearchResultsOutputItemInput = {
+    queries?: string[] | null;
+    results: SearchResultInput[] | null;
+    type: "people_search_results";
+};
+export type PeopleSearchResultsOutputItemOutput = {
+    queries?: string[] | null;
+    results: SearchResultOutput[] | null;
+    type: "people_search_results";
+};
 export type PeopleSearchToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
+    max_tokens?: number;
+    max_tokens_per_page?: number;
     type: "people_search";
 };
 export type PeopleSearchToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
+    max_tokens?: number;
+    max_tokens_per_page?: number;
     type: "people_search";
 };
 export type ProfileReferenceInput = {
@@ -2129,11 +2351,67 @@ export type ProfileReferenceOutput = {
     type: "custom";
     version?: string;
 };
+export type ProgrammaticToolCallingToolInput = {
+    type: "programmatic_tool_calling";
+};
+export type ProgrammaticToolCallingToolOutput = {
+    type: "programmatic_tool_calling";
+};
+export type ProgramOutputItemInput = {
+    call_id: string;
+    code: string;
+    fingerprint: string;
+    id: string;
+    type: "program";
+};
+export type ProgramOutputItemOutput = {
+    call_id: string;
+    code: string;
+    fingerprint: string;
+    id: string;
+    type: "program";
+};
+export type ProgramResultOutputItemInput = {
+    call_id: string;
+    id: string;
+    result: string;
+    status: "completed" | "incomplete";
+    type: "program_output";
+};
+export type ProgramResultOutputItemOutput = {
+    call_id: string;
+    id: string;
+    result: string;
+    status: "completed" | "incomplete";
+    type: "program_output";
+};
+export type ProgramToolCallerInput = {
+    caller_id: string;
+    type: "program";
+};
+export type ProgramToolCallerOutput = {
+    caller_id: string;
+    type: "program";
+};
+export type PromptCacheBreakpointInput = {
+    mode: "explicit";
+};
+export type PromptCacheBreakpointOutput = {
+    mode: "explicit";
+};
+export type PromptCacheOptionsInput = {
+    mode?: "implicit" | "explicit";
+    ttl?: string;
+};
+export type PromptCacheOptionsOutput = {
+    mode?: "implicit" | "explicit";
+    ttl?: string;
+};
 export type ReasoningConfigInput = {
-    effort?: "none" | "minimal" | "low" | "medium" | "high" | "xhigh";
+    effort?: "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 };
 export type ReasoningConfigOutput = {
-    effort?: "none" | "minimal" | "low" | "medium" | "high" | "xhigh";
+    effort?: "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 };
 export type ReasoningInputItemInput = {
     content?: ReasoningTextInputInput[] | null;
@@ -2328,6 +2606,7 @@ export type ResponsesCostInput = {
     input_cost: number;
     output_cost: number;
     tool_calls_cost?: number;
+    tool_calls_cost_details?: {} & Record<string, number>;
     total_cost: number;
 };
 export type ResponsesCostOutput = {
@@ -2337,6 +2616,7 @@ export type ResponsesCostOutput = {
     input_cost: number;
     output_cost: number;
     tool_calls_cost?: number;
+    tool_calls_cost_details?: {} & Record<string, number>;
     total_cost: number;
 };
 export type ResponseSkillLoadedEventInput = {
@@ -2366,6 +2646,7 @@ export type ResponsesRequestInput = {
     previous_response_id?: string;
     profile?: ProfileReferenceInput;
     prompt_cache_key?: string;
+    prompt_cache_options?: PromptCacheOptionsInput;
     reasoning?: ReasoningConfigInput;
     response_format?: ResponseFormatInput;
     service_tier?: "auto" | "default" | "flex" | "priority" | "fast";
@@ -2393,6 +2674,7 @@ export type ResponsesRequestOutput = {
     previous_response_id?: string;
     profile?: ProfileReferenceOutput;
     prompt_cache_key?: string;
+    prompt_cache_options?: PromptCacheOptionsOutput;
     reasoning?: ReasoningConfigOutput;
     response_format?: ResponseFormatOutput;
     service_tier?: "auto" | "default" | "flex" | "priority" | "fast";
@@ -2449,8 +2731,10 @@ export type ResponsesUsageInput = {
     input_tokens_details?: {
         cache_creation_input_tokens?: number;
         cache_read_input_tokens?: number;
+        cached_tokens?: number;
     };
     output_tokens: number;
+    output_tokens_details?: OutputTokensDetailsInput;
     tool_calls_details?: {} & Record<string, ToolCallDetailsInput>;
     total_tokens: number;
 };
@@ -2460,8 +2744,10 @@ export type ResponsesUsageOutput = {
     input_tokens_details?: {
         cache_creation_input_tokens?: number;
         cache_read_input_tokens?: number;
+        cached_tokens?: number;
     };
     output_tokens: number;
+    output_tokens_details?: OutputTokensDetailsOutput;
     tool_calls_details?: {} & Record<string, ToolCallDetailsOutput>;
     total_tokens: number;
 };
@@ -2580,9 +2866,11 @@ export type SandboxResultsOutputItemOutput = {
     type: "sandbox_results";
 };
 export type SandboxToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
     type: "sandbox";
 };
 export type SandboxToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
     type: "sandbox";
 };
 export type SandboxWriteFileOutputItemInput = {
@@ -2781,8 +3069,8 @@ export type TextDoneEventOutput = {
     text: string;
     type: "response.output_text.done";
 };
-export type ToolInput = WebSearchToolInput | ImageSearchToolInput | FetchUrlToolInput | PeopleSearchToolInput | FunctionToolInput | FinanceSearchToolInput | SandboxToolInput | McpToolInput | ConnectorToolInput;
-export type ToolOutput = WebSearchToolOutput | ImageSearchToolOutput | FetchUrlToolOutput | PeopleSearchToolOutput | FunctionToolOutput | FinanceSearchToolOutput | SandboxToolOutput | McpToolOutput | ConnectorToolOutput;
+export type ToolInput = ProgrammaticToolCallingToolInput | WebSearchToolInput | ImageSearchToolInput | FetchUrlToolInput | PeopleSearchToolInput | FunctionToolInput | FinanceSearchToolInput | SandboxToolInput | McpToolInput | ConnectorToolInput;
+export type ToolOutput = ProgrammaticToolCallingToolOutput | WebSearchToolOutput | ImageSearchToolOutput | FetchUrlToolOutput | PeopleSearchToolOutput | FunctionToolOutput | FinanceSearchToolOutput | SandboxToolOutput | McpToolOutput | ConnectorToolOutput;
 export type ToolCallInput = {
     function?: ToolCallFunctionInput | null;
     id?: string | null;
@@ -2795,11 +3083,13 @@ export type ToolCallOutput = {
 };
 export type ToolCallDetailsInput = {
     cost_usd?: number;
+    duration_ms?: number;
     invocation?: number;
     token_usage?: ToolCallTokenUsageInput[];
 };
 export type ToolCallDetailsOutput = {
     cost_usd?: number;
+    duration_ms?: number;
     invocation?: number;
     token_usage?: ToolCallTokenUsageOutput[];
 };
@@ -2961,8 +3251,12 @@ export type VideoURLOutput = {
     frame_interval?: string | number;
     url: string;
 };
-export type WebSearchFiltersInput = SearchDomainFilterInput & DateFiltersInput;
-export type WebSearchFiltersOutput = SearchDomainFilterOutput & DateFiltersOutput;
+export type WebSearchFiltersInput = SearchDomainFilterInput & DateFiltersInput & {
+    snapshot_as_of?: Date;
+};
+export type WebSearchFiltersOutput = SearchDomainFilterOutput & DateFiltersOutput & {
+    snapshot_as_of?: string;
+};
 export type WebSearchOptionsInput = {
     image_results_enhanced_relevance?: boolean;
     search_context_size?: "low" | "medium" | "high";
@@ -2984,7 +3278,9 @@ export type WebSearchStepDetailsOutput = {
     search_results: ApiPublicSearchResultOutput[];
 };
 export type WebSearchToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
     filters?: WebSearchFiltersInput;
+    max_results?: number;
     max_tokens?: number;
     max_tokens_per_page?: number;
     search_context_size?: "low" | "medium" | "high";
@@ -2993,7 +3289,9 @@ export type WebSearchToolInput = {
     user_location?: ToolUserLocationInput;
 };
 export type WebSearchToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
     filters?: WebSearchFiltersOutput;
+    max_results?: number;
     max_tokens?: number;
     max_tokens_per_page?: number;
     search_context_size?: "low" | "medium" | "high";
@@ -3711,6 +4009,7 @@ export type Model = ModelOutput;
 export type ModelListResponse = Awaited<ReturnType<ModelsResource["list"]>>;
 export type Monitor = MonitorOutput;
 export type MonitorChangesDetectedEvent = MonitorChangesDetectedEventOutput;
+export type MonitorCreatedEvent = MonitorCreatedEventOutput;
 export type MonitorCreateParams = CreateMonitorRequestInput;
 export type MonitorDeleteResponse = DeleteMonitorResponseOutput;
 export type MonitorEvent = MonitorEventOutput;
@@ -3723,6 +4022,9 @@ export type MonitorUpdateParams = UpdateMonitorRequestInput;
 export type MonitorWebhookTestEvent = MonitorWebhookTestEventOutput;
 export type MonitorWebhookTestResponse = MonitorWebhookTestOutput;
 export type OutputItem = OutputItemOutput;
+export type ProgrammaticToolCallingTool = ProgrammaticToolCallingToolInput;
+export type ProgramOutputItem = ProgramOutputItemOutput;
+export type ProgramResultOutputItem = ProgramResultOutputItemOutput;
 export type ResponseCancelResponse = Awaited<ReturnType<ResponsesResource["cancel"]>>;
 export type ResponseCreateParams = ResponsesRequestInput;
 export type ResponseCreateResponse = ResponsesResponseOutput & {
@@ -3841,6 +4143,7 @@ export namespace Monitors {
     }
     export type Monitor = MonitorOutput;
     export type MonitorChangesDetectedEvent = MonitorChangesDetectedEventOutput;
+    export type MonitorCreatedEvent = MonitorCreatedEventOutput;
     export type MonitorCreateParams = CreateMonitorRequestInput;
     export type MonitorDeleteResponse = DeleteMonitorResponseOutput;
     export type MonitorEvent = MonitorEventOutput;
@@ -3874,6 +4177,9 @@ export namespace Responses {
     export type ImageSearchTool = ImageSearchToolInput;
     export type InputItem = InputItemInput;
     export type OutputItem = OutputItemOutput;
+    export type ProgrammaticToolCallingTool = ProgrammaticToolCallingToolInput;
+    export type ProgramOutputItem = ProgramOutputItemOutput;
+    export type ProgramResultOutputItem = ProgramResultOutputItemOutput;
     export type ResponseCancelResponse = Awaited<ReturnType<ResponsesResource["cancel"]>>;
     export type ResponseCreateParams = ResponsesRequestInput;
     export type ResponseCreateParamsNonStreaming = Omit<ResponsesRequestInput, "stream"> & {
