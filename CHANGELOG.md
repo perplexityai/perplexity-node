@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/perplexityai/perplexity-node/compare/v0.45.0...v0.46.0) (2026-12-08)
+
+
+### Features
+
+* add Code Mode, prompt caching, Agent snapshot_as_of filters, agent monitors, and Decisions web grounding ([#131](https://github.com/perplexityai/perplexity-node/issues/131)) ([51e3ea8](https://github.com/perplexityai/perplexity-node/commit/51e3ea8a8f2ae3f27473acbecf5a007afb85ef0d))
+
 ## [0.45.0](https://github.com/perplexityai/perplexity-node/compare/v0.44.0...v0.45.0) (2026-11-25)
 
 
