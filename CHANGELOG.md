@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.1](https://github.com/perplexityai/perplexity-node/compare/v0.46.0...v0.46.1) (2026-12-14)
+
+
+### Chores
+
+* sync generated API SDKs ([#133](https://github.com/perplexityai/perplexity-node/issues/133)) ([078b04a](https://github.com/perplexityai/perplexity-node/commit/078b04aa10357fd059e22e7a11160fbad4beb5f3))
+
 ## [0.46.0](https://github.com/perplexityai/perplexity-node/compare/v0.45.0...v0.46.0) (2026-12-08)
 
 
