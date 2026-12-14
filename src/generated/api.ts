@@ -728,6 +728,7 @@ export type CostOutput = {
 export type CreateBrowserSessionRequestInput = {};
 export type CreateBrowserSessionRequestOutput = {};
 export type CreateMonitorRequestInput = {
+    allow_backfill?: boolean;
     goal?: string;
     metadata?: MonitorMetadataInput;
     name: string;
@@ -736,6 +737,7 @@ export type CreateMonitorRequestInput = {
     webhook?: (Record<string, unknown> & (MonitorWebhookRequestInput)) | null;
 };
 export type CreateMonitorRequestOutput = {
+    allow_backfill?: boolean;
     goal?: string;
     metadata?: MonitorMetadataOutput;
     name: string;
@@ -1652,6 +1654,7 @@ export type ModelListOutput = {
     object: "list";
 };
 export type MonitorInput = {
+    allow_backfill?: boolean;
     created_at: MonitorTimestampInput;
     current_run_id?: string;
     goal: string;
@@ -1669,6 +1672,7 @@ export type MonitorInput = {
     webhook?: MonitorWebhookInput;
 };
 export type MonitorOutput = {
+    allow_backfill?: boolean;
     created_at: MonitorTimestampOutput;
     current_run_id?: string;
     goal: string;
