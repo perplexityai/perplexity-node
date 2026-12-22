@@ -214,7 +214,7 @@ const searchResponse: Perplexity.Search.SearchCreateResponse = await client.sear
 // Responses API types
 const responseParams: Perplexity.ResponseCreateParams = {
   input: 'What is the capital of France?',
-  model: 'sonar',
+  model: 'openai/gpt-5.5',
 };
 const response: Perplexity.ResponseCreateResponse = await client.responses.create(responseParams);
 
