@@ -176,13 +176,15 @@ export type ApiSearchRequestInput = {
     display_server_time?: boolean;
     last_updated_after_filter?: string | null;
     last_updated_before_filter?: string | null;
+    latitude?: number;
+    longitude?: number;
     max_results?: number;
     max_tokens?: number;
     max_tokens_per_page?: number;
     query: string | string[];
     search_after_date_filter?: string | null;
     search_before_date_filter?: string | null;
-    search_context_size?: "low" | "medium" | "high";
+    search_context_size?: "low" | "medium" | "high" | "full";
     search_domain_filter?: string[] | null;
     search_language_filter?: string[] | null;
     search_mode?: ("web" | "academic" | "sec") | null;
@@ -195,13 +197,15 @@ export type ApiSearchRequestOutput = {
     display_server_time?: boolean;
     last_updated_after_filter?: string | null;
     last_updated_before_filter?: string | null;
+    latitude?: number;
+    longitude?: number;
     max_results?: number;
     max_tokens?: number;
     max_tokens_per_page?: number;
     query: string | string[];
     search_after_date_filter?: string | null;
     search_before_date_filter?: string | null;
-    search_context_size?: "low" | "medium" | "high";
+    search_context_size?: "low" | "medium" | "high" | "full";
     search_domain_filter?: string[] | null;
     search_language_filter?: string[] | null;
     search_mode?: ("web" | "academic" | "sec") | null;
@@ -415,6 +419,14 @@ export type BrowserSessionResponseOutput = {
     session_id?: string;
     status?: "running" | "stopped";
 };
+export type BrowserToolInput = {
+    allowed_callers?: AllowedToolCallersInput;
+    type: "browser";
+};
+export type BrowserToolOutput = {
+    allowed_callers?: AllowedToolCallersOutput;
+    type: "browser";
+};
 export type BuiltinSkillInput = {
     name: "search" | "office" | "office/docx" | "office/pdf" | "office/pptx" | "office/xlsx";
     type: "builtin";
@@ -596,10 +608,18 @@ export type ContextDocumentOutput = {
 export type ContextHighlightsInput = {
     max_tokens_per_url?: number;
     query: string;
+    subqueries?: string[];
 };
 export type ContextHighlightsOutput = {
     max_tokens_per_url?: number;
     query: string;
+    subqueries?: string[];
+};
+export type ContextMarkdownOptionsInput = {
+    inline_links?: boolean;
+};
+export type ContextMarkdownOptionsOutput = {
+    inline_links?: boolean;
 };
 export type ContextMetadataInput = {
     author?: string;
@@ -630,6 +650,7 @@ export type ContextRequestInput = {
     formats?: ("markdown" | "html" | "links" | "highlights")[];
     highlights?: ContextHighlightsInput;
     if_modified_since?: string;
+    markdown?: ContextMarkdownOptionsInput;
     max_age_seconds?: number;
     snapshot_as_of?: Date;
     timeout_ms?: number;
@@ -640,6 +661,7 @@ export type ContextRequestOutput = {
     formats?: ("markdown" | "html" | "links" | "highlights")[];
     highlights?: ContextHighlightsOutput;
     if_modified_since?: string;
+    markdown?: ContextMarkdownOptionsOutput;
     max_age_seconds?: number;
     snapshot_as_of?: string;
     timeout_ms?: number;
@@ -1015,8 +1037,8 @@ export type EventMonitorOutput = {
     pause_reason?: MonitorPauseReasonOutput;
     status: MonitorStatusOutput;
 };
-export type EventTypeInput = "response.created" | "response.in_progress" | "response.completed" | "response.failed" | "response.output_item.added" | "response.output_item.done" | "response.output_text.delta" | "response.output_text.done" | "response.reasoning.started" | "response.reasoning.search_queries" | "response.reasoning.search_results" | "response.reasoning.image_search_queries" | "response.reasoning.image_search_results" | "response.reasoning.fetch_url_queries" | "response.reasoning.fetch_url_results" | "response.reasoning.stopped" | "response.skill.loaded";
-export type EventTypeOutput = "response.created" | "response.in_progress" | "response.completed" | "response.failed" | "response.output_item.added" | "response.output_item.done" | "response.output_text.delta" | "response.output_text.done" | "response.reasoning.started" | "response.reasoning.search_queries" | "response.reasoning.search_results" | "response.reasoning.image_search_queries" | "response.reasoning.image_search_results" | "response.reasoning.fetch_url_queries" | "response.reasoning.fetch_url_results" | "response.reasoning.stopped" | "response.skill.loaded";
+export type EventTypeInput = "response.created" | "response.in_progress" | "response.completed" | "response.failed" | "response.output_item.added" | "response.output_item.done" | "response.output_text.delta" | "response.output_text.done" | "response.reasoning.started" | "response.reasoning.search_queries" | "response.reasoning.search_results" | "response.reasoning.image_search_queries" | "response.reasoning.image_search_results" | "response.reasoning.fetch_url_queries" | "response.reasoning.fetch_url_results" | "response.reasoning.stopped" | "response.skill.loaded" | "response.sandbox.created" | "response.sandbox.results";
+export type EventTypeOutput = "response.created" | "response.in_progress" | "response.completed" | "response.failed" | "response.output_item.added" | "response.output_item.done" | "response.output_text.delta" | "response.output_text.done" | "response.reasoning.started" | "response.reasoning.search_queries" | "response.reasoning.search_results" | "response.reasoning.image_search_queries" | "response.reasoning.image_search_results" | "response.reasoning.fetch_url_queries" | "response.reasoning.fetch_url_results" | "response.reasoning.stopped" | "response.skill.loaded" | "response.sandbox.created" | "response.sandbox.results";
 export type ExecutePythonStepDetailsInput = {
     code: string;
     result: string;
@@ -1638,12 +1660,14 @@ export type ModelInput = {
     id: string;
     object: "model";
     owned_by: string;
+    pricing?: ModelPricingInput;
 };
 export type ModelOutput = {
     created: number;
     id: string;
     object: "model";
     owned_by: string;
+    pricing?: ModelPricingOutput;
 };
 export type ModelListInput = {
     data: ModelInput[];
@@ -1652,6 +1676,20 @@ export type ModelListInput = {
 export type ModelListOutput = {
     data: ModelOutput[];
     object: "list";
+};
+export type ModelPricingInput = {
+    cache_read?: number;
+    cache_write?: number;
+    input: number;
+    output: number;
+    unit: "usd_per_1m_tokens";
+};
+export type ModelPricingOutput = {
+    cache_read?: number;
+    cache_write?: number;
+    input: number;
+    output: number;
+    unit: "usd_per_1m_tokens";
 };
 export type MonitorInput = {
     allow_backfill?: boolean;
@@ -2509,8 +2547,8 @@ export type RegexSchemaOutput = {
     regex: string;
     strict?: boolean | null;
 };
-export type RequireApprovalInput = ("always" | "never") | ApprovalFiltersInput;
-export type RequireApprovalOutput = ("always" | "never") | ApprovalFiltersOutput;
+export type RequireApprovalInput = ("always" | "never") | ApprovalFiltersInput | null;
+export type RequireApprovalOutput = ("always" | "never") | ApprovalFiltersOutput | null;
 export type ResponseCompletedEventInput = {
     response?: ResponsesResponseInput;
     sequence_number: number;
@@ -2602,6 +2640,38 @@ export type ResponseInProgressEventOutput = {
     response?: ResponsesResponseOutput;
     sequence_number: number;
     type: "response.in_progress";
+};
+export type ResponseSandboxCreatedEventInput = {
+    container_id: string;
+    domain: string;
+    sequence_number: number;
+    type: "response.sandbox.created";
+};
+export type ResponseSandboxCreatedEventOutput = {
+    container_id: string;
+    domain: string;
+    sequence_number: number;
+    type: "response.sandbox.created";
+};
+export type ResponseSandboxResultsEventInput = {
+    call_id: string;
+    code: string;
+    container_id?: string;
+    language: "python" | "bash";
+    results: SandboxResultInput[];
+    sequence_number: number;
+    status: "in_progress" | "completed" | "failed" | "timed_out";
+    type: "response.sandbox.results";
+};
+export type ResponseSandboxResultsEventOutput = {
+    call_id: string;
+    code: string;
+    container_id?: string;
+    language: "python" | "bash";
+    results: SandboxResultOutput[];
+    sequence_number: number;
+    status: "in_progress" | "completed" | "failed" | "timed_out";
+    type: "response.sandbox.results";
 };
 export type ResponsesCostInput = {
     cache_creation_cost?: number;
@@ -2727,8 +2797,8 @@ export type ResponsesResponseOutput = {
     store?: boolean;
     usage?: ResponsesUsageOutput;
 };
-export type ResponseStreamEventInput = ResponseCreatedEventInput | ResponseInProgressEventInput | ResponseCompletedEventInput | ResponseFailedEventInput | OutputItemAddedEventInput | OutputItemDoneEventInput | TextDeltaEventInput | TextDoneEventInput | ReasoningStartedEventInput | SearchQueriesEventInput | SearchResultsEventInput | ImageSearchQueriesEventInput | ImageSearchResultsEventInput | FetchUrlQueriesEventInput | FetchUrlResultsEventInput | ReasoningStoppedEventInput | ResponseSkillLoadedEventInput;
-export type ResponseStreamEventOutput = ResponseCreatedEventOutput | ResponseInProgressEventOutput | ResponseCompletedEventOutput | ResponseFailedEventOutput | OutputItemAddedEventOutput | OutputItemDoneEventOutput | TextDeltaEventOutput | TextDoneEventOutput | ReasoningStartedEventOutput | SearchQueriesEventOutput | SearchResultsEventOutput | ImageSearchQueriesEventOutput | ImageSearchResultsEventOutput | FetchUrlQueriesEventOutput | FetchUrlResultsEventOutput | ReasoningStoppedEventOutput | ResponseSkillLoadedEventOutput;
+export type ResponseStreamEventInput = ResponseCreatedEventInput | ResponseInProgressEventInput | ResponseCompletedEventInput | ResponseFailedEventInput | OutputItemAddedEventInput | OutputItemDoneEventInput | TextDeltaEventInput | TextDoneEventInput | ReasoningStartedEventInput | SearchQueriesEventInput | SearchResultsEventInput | ImageSearchQueriesEventInput | ImageSearchResultsEventInput | FetchUrlQueriesEventInput | FetchUrlResultsEventInput | ReasoningStoppedEventInput | ResponseSkillLoadedEventInput | ResponseSandboxCreatedEventInput | ResponseSandboxResultsEventInput;
+export type ResponseStreamEventOutput = ResponseCreatedEventOutput | ResponseInProgressEventOutput | ResponseCompletedEventOutput | ResponseFailedEventOutput | OutputItemAddedEventOutput | OutputItemDoneEventOutput | TextDeltaEventOutput | TextDoneEventOutput | ReasoningStartedEventOutput | SearchQueriesEventOutput | SearchResultsEventOutput | ImageSearchQueriesEventOutput | ImageSearchResultsEventOutput | FetchUrlQueriesEventOutput | FetchUrlResultsEventOutput | ReasoningStoppedEventOutput | ResponseSkillLoadedEventOutput | ResponseSandboxCreatedEventOutput | ResponseSandboxResultsEventOutput;
 export type ResponsesUsageInput = {
     cost?: ResponsesCostInput;
     input_tokens: number;
@@ -3073,8 +3143,8 @@ export type TextDoneEventOutput = {
     text: string;
     type: "response.output_text.done";
 };
-export type ToolInput = ProgrammaticToolCallingToolInput | WebSearchToolInput | ImageSearchToolInput | FetchUrlToolInput | PeopleSearchToolInput | FunctionToolInput | FinanceSearchToolInput | SandboxToolInput | McpToolInput | ConnectorToolInput;
-export type ToolOutput = ProgrammaticToolCallingToolOutput | WebSearchToolOutput | ImageSearchToolOutput | FetchUrlToolOutput | PeopleSearchToolOutput | FunctionToolOutput | FinanceSearchToolOutput | SandboxToolOutput | McpToolOutput | ConnectorToolOutput;
+export type ToolInput = ProgrammaticToolCallingToolInput | WebSearchToolInput | ImageSearchToolInput | FetchUrlToolInput | PeopleSearchToolInput | FunctionToolInput | FinanceSearchToolInput | SandboxToolInput | McpToolInput | ConnectorToolInput | BrowserToolInput;
+export type ToolOutput = ProgrammaticToolCallingToolOutput | WebSearchToolOutput | ImageSearchToolOutput | FetchUrlToolOutput | PeopleSearchToolOutput | FunctionToolOutput | FinanceSearchToolOutput | SandboxToolOutput | McpToolOutput | ConnectorToolOutput | BrowserToolOutput;
 export type ToolCallInput = {
     function?: ToolCallFunctionInput | null;
     id?: string | null;
