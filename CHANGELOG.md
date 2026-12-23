@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.47.0](https://github.com/perplexityai/perplexity-node/compare/v0.46.1...v0.47.0) (2026-12-23)
+
+
+### Features
+
+* add Search coordinates and full context size, Context inline links and subqueries, model pricing, the browser tool, and sandbox stream events ([#138](https://github.com/perplexityai/perplexity-node/issues/138)) ([203fe55](https://github.com/perplexityai/perplexity-node/commit/203fe55d57e0c23e9a34a8151873376d06acc490))
+
+
+### Documentation
+
+* use current model IDs in Decisions and Agent API examples ([#135](https://github.com/perplexityai/perplexity-node/issues/135)) ([73e31ee](https://github.com/perplexityai/perplexity-node/commit/73e31ee7bd119d8166fb1f5ddd5de876cbf07662))
+
 ## [0.46.1](https://github.com/perplexityai/perplexity-node/compare/v0.46.0...v0.46.1) (2026-12-14)
 
 
