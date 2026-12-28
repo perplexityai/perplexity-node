@@ -5,7 +5,7 @@ import type { DecisionCreateParams } from '../../resources/decisions.js';
 
 it('answers mixed questions through the Decisions API', async () => {
   const body: DecisionCreateParams = {
-    model: 'pplx-decider-v1.1-27b',
+    model: 'pplx-decider-latest',
     state: { review: 'The battery stopped charging.' },
     questions: {
       defect: { type: 'noul', criteria: { true: 'Broken', false: null } },
