@@ -225,12 +225,16 @@ export async function pollAsyncCompletion(initial: unknown, retrieve: (id: strin
   let completion = initial;
 
   // sonar-deep-research usually needs more than two minutes to finish.
-  for (let attempt = 0; attempt < 600; attempt += 1) {
+  const deadline = Date.now() + 600_000;
+  for (;;) {
     const status = asyncCompletionStatus(completion);
     if (status === 'COMPLETED') {
       return completion;
     }
     assert.notEqual(status, 'FAILED');
+    if (Date.now() >= deadline) {
+      break;
+    }
     await delay(1_000);
     completion = await retrieve(id);
   }
